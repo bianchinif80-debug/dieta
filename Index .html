@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1f1a">
+<title>Minha Dieta</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%25230d1f1a%22/%3E%3Cpath%20d%3D%22M50%2022c-9%209-15%2017-15%2026a15%2015%200%200%200%2030%200c0-9-6-17-15-26z%22%20fill%3D%22none%22%20stroke%3D%22%2523b8e986%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%2523b8e986%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%25230d1f1a%22/%3E%3Cpath%20d%3D%22M50%2022c-9%209-15%2017-15%2026a15%2015%200%200%200%2030%200c0-9-6-17-15-26z%22%20fill%3D%22none%22%20stroke%3D%22%2523b8e986%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%2523b8e986%22/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0d1f1a; --card:#15241f; --card2:#1b2e28;
+    --ink:#eaf3ee; --ink-dim:#9db3a9; --ink-faint:#6f857c;
+    --lime:#b8e986; --lime-d:#86c34a; --amber:#e7b85c; --rose:#e58a72; --sky:#7ec9e8;
+    --line:#23362f; --line2:#2d433a;
+    --kcal:#b8e986; --prot:#7ec9e8; --carb:#e7b85c; --lip:#e58a72;
+    --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+  body{min-height:100dvh}
+  input,textarea,button{font-family:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px;
+    padding-top:calc(var(--safe-t) + 14px);
+    padding-bottom:calc(var(--safe-b) + 110px)}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 18px;gap:10px}
+  .hello{font-size:13px;color:var(--ink-faint);letter-spacing:.04em;text-transform:uppercase}
+  .clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--ink-dim)}
+  .clock b{color:var(--lime)}
+
+  .now-label{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--lime-d);margin:0 4px 10px;font-weight:600}
+  .now-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);
+    animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,233,134,.5)}70%{box-shadow:0 0 0 9px rgba(184,233,134,0)}100%{box-shadow:0 0 0 0 rgba(184,233,134,0)}}
+
+  .hero{background:linear-gradient(160deg,#1c3a2e,#12241e);border:1px solid var(--line2);
+    border-radius:24px;padding:20px 20px 18px;position:relative;overflow:hidden;
+    box-shadow:0 14px 40px -18px rgba(0,0,0,.7)}
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    background:radial-gradient(circle,rgba(184,233,134,.16),transparent 70%);pointer-events:none}
+  .hero-time{font-size:13px;color:var(--lime);font-weight:600;letter-spacing:.04em}
+  .hero-name{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:2px 0 14px;line-height:1.1}
+  .hero-foods{display:flex;flex-direction:column;gap:11px}
+  .hero-food{display:flex;align-items:flex-start;gap:11px}
+  .hero-food .dot{width:6px;height:6px;border-radius:50%;background:var(--lime-d);margin-top:8px;flex:none}
+  .hf-main{flex:1;min-width:0}
+  .hf-name{font-size:16px;font-weight:600;line-height:1.25}
+  .hf-qty{font-size:14px;color:var(--lime);font-weight:600;margin-top:1px}
+  .hf-swap{margin-top:5px}
+  .swapbtn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-dim);
+    background:#ffffff0d;border:1px solid var(--line2);border-radius:999px;padding:4px 11px 4px 9px;
+    cursor:pointer;font-weight:500}
+  .swapbtn:active{background:#ffffff1a}
+  .swapbtn svg{width:13px;height:13px;stroke:var(--lime-d)}
+  .swapbtn.pend{color:var(--amber);border-color:#e7b85c40}
+  .swapbtn.pend svg{stroke:var(--amber)}
+
+  .hero-macros{display:flex;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid #ffffff14}
+  .mac{flex:1;text-align:center}
+  .mac .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .mac .l{font-size:10px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+  .mac.k .v{color:var(--kcal)} .mac.p .v{color:var(--prot)} .mac.c .v{color:var(--carb)} .mac.f .v{color:var(--lip)}
+
+  .sec{display:flex;align-items:center;gap:10px;margin:30px 4px 14px}
+  .sec h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+  .sec .rule{flex:1;height:1px;background:var(--line)}
+
+  .timeline{position:relative;padding-left:34px}
+  .timeline::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;
+    background:linear-gradient(var(--line2),var(--line2) 60%,transparent)}
+  .tcard{position:relative;margin-bottom:12px}
+  .tnode{position:absolute;left:-31px;top:18px;width:16px;height:16px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--line2);z-index:2}
+  .tcard.done .tnode{border-color:var(--lime-d);background:var(--lime-d)}
+  .tcard.current .tnode{border-color:var(--lime);background:var(--lime);box-shadow:0 0 0 4px rgba(184,233,134,.18)}
+  .meal{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:15px 16px;cursor:pointer;display:flex;align-items:center;gap:13px;transition:border-color .15s}
+  .tcard.current .meal{border-color:var(--lime-d);background:var(--card2)}
+  .meal:active{border-color:var(--line2)}
+  .m-time{font-size:12px;font-weight:700;color:var(--lime);width:42px;flex:none;font-variant-numeric:tabular-nums}
+  .m-time.none{color:var(--ink-faint);font-weight:600;font-size:11px}
+  .m-body{flex:1;min-width:0}
+  .m-name{font-size:15px;font-weight:600;line-height:1.2}
+  .m-sum{font-size:12.5px;color:var(--ink-faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-kcal{font-size:13px;font-weight:700;color:var(--kcal);flex:none;text-align:right}
+  .m-kcal span{display:block;font-size:9px;color:var(--ink-faint);font-weight:500;letter-spacing:.04em}
+  .m-chev{flex:none;width:8px;height:8px;border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);transform:rotate(-45deg);margin-left:2px}
+  .alt-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--amber);
+    background:#e7b85c1f;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:middle;text-transform:uppercase}
+
+  .total{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:4px}
+  .total .th{font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:13px;font-weight:600}
+  .total .row{display:flex;gap:8px}
+
+  .guide{display:flex;flex-direction:column;gap:9px}
+  .gitem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .gitem h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .gitem h3 .ic{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:7px;background:#ffffff10}
+  .gitem h3 .ic svg{width:13px;height:13px;stroke:var(--lime)}
+  .gitem p{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-top:7px;white-space:pre-line}
+
+  .footnote{text-align:center;font-size:11px;color:var(--ink-faint);margin:26px 0 4px;line-height:1.6}
+
+  /* sheet */
+  .scrim{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;backdrop-filter:blur(2px)}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f231d;
+    border-top-left-radius:26px;border-top-right-radius:26px;border-top:1px solid var(--line2);
+    max-width:560px;margin:0 auto;transform:translateY(102%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+    max-height:92dvh;display:flex;flex-direction:column;box-shadow:0 -20px 60px -20px #000}
+  .sheet.on{transform:translateY(0)}
+  .grab{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:10px auto 4px;flex:none}
+  .sheet-head{padding:8px 22px 14px;flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .sheet-head .ht{flex:1;min-width:0}
+  .sheet-eyebrow{font-size:11px;color:var(--lime-d);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+  .sheet-title{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-top:3px;line-height:1.15}
+  .sheet-sub{font-size:13px;color:var(--ink-dim);margin-top:3px}
+  .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px;padding-bottom:calc(var(--safe-b) + 22px)}
+
+  .food-row{padding:14px 4px;border-bottom:1px solid var(--line)}
+  .food-row:last-child{border-bottom:none}
+  .fr-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .fr-name{font-size:16px;font-weight:600}
+  .fr-qty{font-size:15px;color:var(--lime);font-weight:700;flex:none;white-space:nowrap}
+  .fr-subs{margin-top:10px;background:#ffffff08;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .fr-subs .sh{font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;padding:9px 13px 6px;font-weight:600}
+  .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 13px;border-top:1px solid var(--line)}
+  .sub .n{font-size:14px;color:var(--ink)}
+  .sub .q{font-size:13px;color:var(--ink-dim);font-weight:600;white-space:nowrap}
+  .nosub{font-size:12px;color:var(--ink-faint);margin-top:7px;font-style:italic}
+  .fr-subs.pend{background:#e7b85c0f;border-color:#e7b85c33}
+  .fr-subs.pend .sh{color:var(--amber)}
+  .sub.pendrow .n{color:var(--ink-dim);font-style:italic;font-size:13px}
+
+  .sheet-macros{display:flex;gap:7px;margin:16px 0 6px;padding:15px;background:#ffffff08;border:1px solid var(--line);border-radius:15px}
+  .obsbox{margin-top:14px;background:#e7b85c12;border:1px solid #e7b85c33;border-radius:14px;padding:13px 15px}
+  .obsbox h4{font-size:12px;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;font-weight:700}
+  .obsbox p{font-size:12.5px;color:var(--ink-dim);line-height:1.6;white-space:pre-line}
+
+  /* ===== FAB / edit mode ===== */
+  .fab{position:fixed;right:calc(50% - 280px + 20px);bottom:calc(var(--safe-b) + 22px);z-index:30;
+    display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+  @media(max-width:600px){.fab{right:20px}}
+  .fab button{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;
+    font-size:14px;font-weight:600;padding:13px 18px;cursor:pointer;box-shadow:0 8px 24px -8px #000a}
+  .fab .primary{background:var(--lime);color:#0d1f1a}
+  .fab .ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2);font-size:13px;padding:10px 15px}
+  .fab svg{width:17px;height:17px}
+  .fab .primary svg{stroke:#0d1f1a}
+  .fab .ghost svg{stroke:var(--ink);width:15px;height:15px}
+
+  body.editing{}
+  .edit-banner{display:none;position:sticky;top:0;z-index:20;margin:0 -18px 16px;
+    background:linear-gradient(180deg,#13302699,#13302600);backdrop-filter:blur(8px);
+    padding:calc(var(--safe-t) + 10px) 18px 12px}
+  body.editing .edit-banner{display:block}
+  .edit-banner .eb-in{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--card2);border:1px solid var(--lime-d);border-radius:14px;padding:10px 14px}
+  .eb-in .lab{font-size:13px;font-weight:600;color:var(--lime);display:flex;align-items:center;gap:7px}
+  .eb-in .lab svg{width:15px;height:15px;stroke:var(--lime)}
+  .eb-actions{display:flex;gap:8px}
+  .ebtn{border:none;border-radius:9px;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer}
+  .ebtn.save{background:var(--lime);color:#0d1f1a}
+  .ebtn.exit{background:#ffffff14;color:var(--ink-dim)}
+
+  /* editable meal card */
+  body.editing .meal{cursor:default}
+  .edit-meal{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:15px 16px;margin-bottom:12px}
+  .em-top{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+  .em-top input.time{width:74px}
+  .em-top input.name{flex:1;min-width:0}
+  .em-del{flex:none;width:34px;height:34px;border-radius:9px;background:#e58a7218;border:1px solid #e58a7233;
+    display:grid;place-items:center;cursor:pointer}
+  .em-del svg{width:15px;height:15px;stroke:var(--rose)}
+  .fld{background:#0d1f1a;border:1px solid var(--line2);border-radius:9px;color:var(--ink);
+    font-size:14px;padding:9px 11px;width:100%}
+  .fld::placeholder{color:var(--ink-faint)}
+  .fld:focus{outline:none;border-color:var(--lime-d)}
+  .em-food{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px;background:#ffffff05}
+  .emf-row{display:flex;gap:8px;align-items:center}
+  .emf-row .fname{flex:1}
+  .emf-row .fqty{width:120px;flex:none}
+  .emf-sub-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px}
+  .emf-sub-head span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-faint);font-weight:600}
+  .em-subrow{display:flex;gap:7px;align-items:center;margin-bottom:6px;padding-left:10px}
+  .em-subrow .sname{flex:1}
+  .em-subrow .sqty{width:108px;flex:none}
+  .mini-del{flex:none;width:30px;height:30px;border-radius:8px;background:#e58a7214;border:1px solid #e58a7226;
+    display:grid;place-items:center;cursor:pointer}
+  .mini-del svg{width:13px;height:13px;stroke:var(--rose)}
+  .addbtn{display:inline-flex;align-items:center;gap:6px;background:#ffffff0a;border:1px dashed var(--line2);
+    color:var(--lime);border-radius:9px;font-size:12.5px;font-weight:600;padding:8px 12px;cursor:pointer;margin-top:4px}
+  .addbtn svg{width:14px;height:14px;stroke:var(--lime)}
+  .addbtn.wide{width:100%;justify-content:center;padding:11px}
+  .em-macros{display:flex;gap:7px;margin-top:12px}
+  .em-macros .mfield{flex:1}
+  .em-macros .mfield label{font-size:10px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;text-align:center}
+  .em-macros .mfield input{text-align:center;padding:7px}
+  .em-obs{margin-top:11px}
+  .em-obs textarea{min-height:64px;resize:vertical;line-height:1.5}
+  .add-meal{width:100%;justify-content:center;padding:15px;font-size:14px;margin-bottom:12px;border-radius:16px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(var(--safe-b) + 90px);
+    background:#1b2e28;border:1px solid var(--lime-d);color:var(--lime);font-size:13px;font-weight:600;
+    padding:11px 18px;border-radius:12px;z-index:80;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 10px 30px -10px #000}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* data/backup sheet */
+  .io-block{margin:6px 0 16px}
+  .io-block h4{font-size:13px;font-weight:600;margin-bottom:6px}
+  .io-block p{font-size:12.5px;color:var(--ink-dim);line-height:1.5;margin-bottom:9px}
+  .io-area{width:100%;min-height:120px;background:#0d1f1a;border:1px solid var(--line2);border-radius:11px;
+    color:var(--ink);font-size:12px;font-family:ui-monospace,Menlo,monospace;padding:11px;resize:vertical;line-height:1.5}
+  .io-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .io-actions button{flex:1;min-width:120px;border:none;border-radius:10px;font-size:13px;font-weight:600;padding:11px;cursor:pointer}
+  .io-actions .b-copy{background:var(--lime);color:#0d1f1a}
+  .io-actions .b-load{background:var(--sky);color:#0d1f1a}
+  .io-actions .b-reset{background:#e58a7218;color:var(--rose);border:1px solid #e58a7233}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="edit-banner">
+    <div class="eb-in">
+      <div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Modo edição</div>
+      <div class="eb-actions">
+        <button class="ebtn exit" onclick="exitEdit(false)">Cancelar</button>
+        <button class="ebtn save" onclick="exitEdit(true)">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="hello">Plano alimentar</div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <div id="viewRoot"></div>
+  <div id="editRoot" style="display:none"></div>
+
+  <div class="footnote" id="foot">Toque numa refeição para ver gramas e opções de troca.</div>
+</div>
+
+<div class="fab" id="fab">
+  <button class="ghost" onclick="openData()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg> Backup</button>
+  <button class="primary" onclick="enterEdit()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Editar dieta</button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><div class="ht">
+    <div class="sheet-eyebrow" id="shEyebrow"></div>
+    <div class="sheet-title" id="shTitle"></div>
+    <div class="sheet-sub" id="shSub"></div>
+  </div></div>
+  <div class="sheet-body" id="shBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED = {"titulo": "Plano Alimentar", "refeicoes": [{"id": "r1", "horario": "07:00", "nome": "Refeição 1", "alimentos": [{"nome": "Pão de forma tradicional", "qtd": "2 fatia(s) ou 50g", "subs": [{"nome": "Goma de tapioca", "qtd": "50 grama(s)"}, {"nome": "Torrada integral", "qtd": "4 unidade(s) (40g)"}, {"nome": "Pão bisnaguinha", "qtd": "2 unidade(s) (40g)"}, {"nome": "Pão de forma integral", "qtd": "2 fatia(s) (50g)"}, {"nome": "Rap10 integral", "qtd": "1 unidade(s) (60g)"}, {"nome": "Pão francês", "qtd": "1 unidade(s) (50g)"}, {"nome": "Torrada original Magic Toast", "qtd": "10 unidade(s) (40g)"}]}, {"nome": "Requeijão", "qtd": "20 grama(s)", "subs": [{"nome": "Queijo cottage", "qtd": "40 grama(s)"}, {"nome": "Cream cheese", "qtd": "20 grama(s)"}, {"nome": "Creme de ricota", "qtd": "20 grama(s)"}, {"nome": "Queijo minas frescal", "qtd": "20 grama(s)"}, {"nome": "Queijo Mussarela", "qtd": "1 fatia(s) (15g)"}]}, {"nome": "Frango desfiado", "qtd": "70 grama(s)", "subs": [{"nome": "Ovo", "qtd": "2 unidade(s) média(s) (100g)"}, {"nome": "Peito de peru defumado", "qtd": "4 fatia(s) média(s) (80g)"}, {"nome": "Carne moída refogada", "qtd": "40 grama(s)"}, {"nome": "Atum sólido ao natural (CPC)", "qtd": "90 grama(s)"}]}, {"nome": "Mamão", "qtd": "100 grama(s)", "subs": [{"nome": "Melão", "qtd": "180 grama(s)"}, {"nome": "Melancia", "qtd": "150 grama(s)"}, {"nome": "Morango", "qtd": "150 grama(s)"}, {"nome": "Tangerina", "qtd": "120 grama(s)"}, {"nome": "Abacaxi", "qtd": "100 grama(s)"}, {"nome": "Kiwi", "qtd": "80 grama(s)"}, {"nome": "Ameixa", "qtd": "80 grama(s)"}, {"nome": "Uva", "qtd": "80 grama(s)"}, {"nome": "Pera", "qtd": "75 grama(s)"}, {"nome": "Maçã", "qtd": "70 grama(s)"}, {"nome": "Manga", "qtd": "70 grama(s)"}, {"nome": "Atemóia", "qtd": "40 grama(s)"}, {"nome": "Banana", "qtd": "40 grama(s)"}]}], "macros": {"kcal": 336, "prot": 29.1, "carbo": 37.1, "lip": 8.8}}, {"id": "r1b", "horario": "07:00", "nome": "Refeição 1 (Opção Panqueca de Banana)", "alimentos": [{"nome": "Banana", "qtd": "60 grama(s)", "subs": []}, {"nome": "Aveia", "qtd": "25 grama(s)", "subs": []}, {"nome": "Ovo", "qtd": "2 unidade(s) média(s) ou 100g", "subs": []}, {"nome": "Cacau em pó", "qtd": "10 grama(s)", "subs": [{"nome": "Doce de leite", "qtd": "10 grama(s)"}, {"nome": "Mel de abelha", "qtd": "10 grama(s)"}]}, {"nome": "Canela em pó (Opcional)", "qtd": "5 grama(s)", "subs": []}], "macros": {"kcal": 334, "prot": 17.2, "carbo": 43.5, "lip": 12.4}}, {"id": "r2", "horario": null, "nome": "Refeição 2", "alimentos": [{"nome": "Iogurte natural", "qtd": "1 copo(s) pequeno(s) ou 165g", "subs": [], "subs_pendente": true}, {"nome": "Whey protein concentrado", "qtd": "30 grama(s)", "subs": []}, {"nome": "Morango", "qtd": "150 grama(s)", "subs": [], "subs_pendente": true}, {"nome": "Aveia", "qtd": "20 grama(s)", "subs": [], "subs_pendente": true}], "obs": "Se preferir, pode consumir junto com a Refeição 1.", "macros": {"kcal": 315, "prot": 35.0, "carbo": 39.0, "lip": 3.0}}, {"id": "r3", "horario": "12:00", "nome": "Refeição 3", "alimentos": [{"nome": "Arroz branco", "qtd": "200 grama(s)", "subs": [{"nome": "Macarrão", "qtd": "200 grama(s)"}, {"nome": "Aipim", "qtd": "210 grama(s)"}, {"nome": "Batata doce", "qtd": "280 grama(s)"}, {"nome": "Batata baroa", "qtd": "330 grama(s)"}, {"nome": "Puré de batata inglesa", "qtd": "350 grama(s)"}, {"nome": "Batata inglesa", "qtd": "500 grama(s)"}]}, {"nome": "Feijão", "qtd": "100 grama(s)", "subs": []}, {"nome": "Carne bovina magra", "qtd": "100 grama(s)", "subs": [{"nome": "Frango", "qtd": "140 grama(s)"}, {"nome": "Peixe", "qtd": "200 grama(s)"}]}, {"nome": "Vegetais cozidos", "qtd": "150 grama(s)", "subs": []}, {"nome": "Salada crua", "qtd": "À vontade", "subs": []}], "obs": "Utilizar medidas caseiras somente quando não tiver possibilidade de utilizar a balança, caso contrário utilize a balança sempre para o trabalho se tornar mais preciso.\n\nA forma de preparo dos alimentos é de sua preferência, utilize pouco óleo para preparar e não se esqueça, os alimentos são pesados/porcionados após o preparo!\n\nVarie as formas de preparo, isso faz com que você consiga ter adesão a dieta, utilize temperos variados e cuide com a quantidade de sal, lembrando que não é para cortar o sal, apenas moderar.\n\nVegetais cozidos que podem ser utilizados: Brócolis, couve flor, cenoura, vagem, aspargos, chuchu, abobrinha, beterraba, couve, espinafre.\nObs 1: Caso tenha algum vegetal que você está com dúvida se pode utilizar, favor entrar em contato no WhatsApp para tirar dúvida.\nObs 2: Batata doce, batata inglesa, aipim, inhame (Não devem ser considerados como vegetais).\nSalada crua: Folhas (Alface, repolho, agrião, rúcula, escarola), Tomate, cebola, pepino (sem conserva), cenoura.\nObs: Caso tenha alguma salada que você está com dúvida se pode utilizar, favor entrar em contato no WhatsApp para tirar dúvida.", "macros": {"kcal": 577, "prot": 48.4, "carbo": 81.1, "lip": 8.7}}, {"id": "r4", "horario": "16:00", "nome": "Refeição 4", "alimentos": [{"nome": "Goma de tapioca", "qtd": "50 grama(s)", "subs": [{"nome": "Torrada integral", "qtd": "4 unidade(s) (40g)"}, {"nome": "Pão de forma tradicional", "qtd": "2 fatia(s) (50g)"}, {"nome": "Pão bisnaguinha", "qtd": "2 unidade(s) (40g)"}, {"nome": "Pão de forma integral", "qtd": "2 fatia(s) (50g)"}, {"nome": "Rap10 integral", "qtd": "1 unidade(s) (60g)"}, {"nome": "Pão francês", "qtd": "1 unidade(s) (50g)"}, {"nome": "Torrada original Magic Toast", "qtd": "10 unidade(s) (40g)"}]}, {"nome": "Requeijão", "qtd": "20 grama(s)", "subs": [{"nome": "Queijo cottage", "qtd": "40 grama(s)"}, {"nome": "Cream cheese", "qtd": "20 grama(s)"}, {"nome": "Creme de ricota", "qtd": "20 grama(s)"}, {"nome": "Queijo minas frescal", "qtd": "20 grama(s)"}, {"nome": "Queijo Mussarela", "qtd": "1 fatia(s) (15g)"}]}, {"nome": "Frango desfiado", "qtd": "70 grama(s)", "subs": [{"nome": "Ovo", "qtd": "2 unidade(s) média(s) (100g)"}, {"nome": "Peito de peru defumado", "qtd": "4 fatia(s) média(s) (80g)"}, {"nome": "Carne moída refogada", "qtd": "40 grama(s)"}, {"nome": "Atum sólido ao natural (CPC)", "qtd": "90 grama(s)"}]}], "macros": {"kcal": 307, "prot": 23.9, "carbo": 36.6, "lip": 7.3}}, {"id": "r5", "horario": "21:00", "nome": "Refeição 5", "alimentos": [{"nome": "Arroz branco", "qtd": "200 grama(s)", "subs": [{"nome": "Macarrão", "qtd": "200 grama(s)"}, {"nome": "Aipim", "qtd": "210 grama(s)"}, {"nome": "Batata doce", "qtd": "280 grama(s)"}, {"nome": "Batata baroa", "qtd": "330 grama(s)"}, {"nome": "Puré de batata inglesa", "qtd": "350 grama(s)"}, {"nome": "Batata inglesa", "qtd": "500 grama(s)"}]}, {"nome": "Carne bovina magra", "qtd": "100 grama(s)", "subs": [{"nome": "Frango", "qtd": "140 grama(s)"}, {"nome": "Peixe", "qtd": "200 grama(s)"}]}, {"nome": "Vegetais cozidos", "qtd": "150 grama(s)", "subs": []}, {"nome": "Salada crua", "qtd": "À vontade", "subs": []}], "obs": "Mesmas orientações da Refeição 3.\nVegetais cozidos: Brócolis, couve flor, cenoura, vagem, aspargos, chuchu, abobrinha, beterraba, couve, espinafre.\nSalada crua: Folhas (Alface, repolho, agrião, rúcula, escarola), Tomate, cebola, pepino (sem conserva), cenoura.", "macros": {"kcal": 516, "prot": 43.9, "carbo": 67.1, "lip": 8.2}}, {"id": "r5b", "horario": "21:00", "nome": "Refeição 5 (Opção Hambúrguer)", "alimentos": [{"nome": "Pão de Hambúrguer", "qtd": "1 unidade(s) ou 50g", "subs": []}, {"nome": "Queijo Mussarela", "qtd": "1 fatia(s) ou 15g", "subs": []}, {"nome": "Hambúrguer de patinho", "qtd": "100 grama(s)", "subs": []}, {"nome": "Salada crua", "qtd": "À vontade", "subs": []}, {"nome": "Batata inglesa assada", "qtd": "130 grama(s)", "subs": []}], "macros": {"kcal": 505, "prot": 47.3, "carbo": 52.8, "lip": 12.5}}], "orientacoes": [["Refeição Livre", "É permitida uma refeição livre por semana, no dia de sua preferência. Essa refeição deve substituir uma das principais do dia (almoço ou jantar) e conter no máximo 1.500 kcal, evitando ultrapassar esse valor."], ["Água", "Beber no mínimo 3,7 litros de água, tente bater 80% da meta até +- 16:00 e depois beber quando tiver sede, dessa forma você não vai ficar com vontade de urinar quando for dormir."], ["Atividade aeróbica", "30 minutos 5x por semana, caminhada ou bicicleta."], ["Legumes / Verduras", "Aumentar o consumo de legumes / verduras."], ["Suplementação", "Whey Protein Concentrado: orientado no plano alimentar.\nCreatina: 5g/dia (tomar todos os dias sem exceção)."]]};
+const LS_KEY = 'minha_dieta_v2';
+
+// ---------- state ----------
+let state = { dieta:null };
+let editing = false;
+let draft = null; // deep copy while editing
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ state.dieta = JSON.parse(raw); return; }
+  }catch(e){}
+  state.dieta = JSON.parse(JSON.stringify(SEED));
+}
+function persist(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state.dieta)); }catch(e){ toast('Não consegui salvar neste navegador'); }
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(){ return 'm'+Math.random().toString(36).slice(2,8); }
+
+const ICONS = {
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>',
+  agua:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5z"/></svg>',
+  livre:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4z"/><path d="M12 11V6"/><path d="M12 6a2.5 2.5 0 1 1 2.5 2.5H12"/><path d="M12 6a2.5 2.5 0 1 0-2.5 2.5H12"/></svg>',
+  aero:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5l3 3M12 12l-3 3M9 9l3-2 3 2"/></svg>',
+  veg:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5-2 7-7 7-11 0-3-2-5-4-5-1.5 0-2.5 1-3 2-.5-1-1.5-2-3-2-2 0-4 2-4 5 0 4 2 9 7 11z"/><path d="M12 12V6"/></svg>',
+  pill:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+const GUIDE_ICONS = ['livre','agua','aero','veg','pill'];
+
+// ---------- helpers ----------
+function timeToMin(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
+function pickCurrent(){
+  const now = new Date(); const mins = now.getHours()*60+now.getMinutes();
+  const sched = state.dieta.refeicoes.filter(r=>r.horario && !(r.nome||'').includes('Opção'));
+  if(!sched.length) return state.dieta.refeicoes[0]?.id;
+  let cur = sched[0];
+  for(const r of sched){ if(mins >= timeToMin(r.horario)-30) cur = r; }
+  return cur.id;
+}
+let currentId;
+function foodSummary(r){ return (r.alimentos||[]).map(a=>a.nome).slice(0,4).join(' · '); }
+function ensureIds(){ state.dieta.refeicoes.forEach(r=>{ if(!r.id) r.id=uid(); }); }
+
+function macroRowHTML(m){
+  return `<div class="hero-macros">
+    <div class="mac k"><div class="v">${m.kcal}</div><div class="l">kcal</div></div>
+    <div class="mac p"><div class="v">${m.prot}</div><div class="l">prot</div></div>
+    <div class="mac c"><div class="v">${m.carbo}</div><div class="l">carb</div></div>
+    <div class="mac f"><div class="v">${m.lip}</div><div class="l">lip</div></div></div>`;
+}
+
+// ---------- VIEW MODE ----------
+function renderView(){
+  currentId = pickCurrent();
+  const r = state.dieta.refeicoes.find(x=>x.id===currentId) || state.dieta.refeicoes[0];
+  let html = '';
+  if(r){
+    const foods = r.alimentos.map((a,i)=>{
+      let swap='';
+      if(a.subs && a.subs.length) swap=`<div class="hf-swap"><button class="swapbtn" onclick="event.stopPropagation();openSheet('${r.id}',${i})">${ICONS.swap}${a.subs.length} trocas</button></div>`;
+      else if(a.subs_pendente) swap=`<div class="hf-swap"><button class="swapbtn pend" onclick="event.stopPropagation();openSheet('${r.id}',${i})">${ICONS.swap}ver trocas</button></div>`;
+      return `<div class="hero-food"><div class="dot"></div><div class="hf-main"><div class="hf-name">${esc(a.nome)}</div><div class="hf-qty">${esc(a.qtd)}</div>${swap}</div></div>`;
+    }).join('');
+    html += `<div class="now-label">Agora</div>
+      <div class="hero" onclick="openSheet('${r.id}',-1)">
+        <div class="hero-time">${r.horario?esc(r.horario):'Livre no horário'}</div>
+        <div class="hero-name">${esc(r.nome)}</div>
+        <div class="hero-foods">${foods}</div>
+        ${macroRowHTML(r.macros)}
+      </div>`;
+  }
+
+  html += `<div class="sec"><h2>Todas as refeições</h2><div class="rule"></div></div><div class="timeline">`;
+  const nowMin = new Date().getHours()*60+new Date().getMinutes();
+  html += state.dieta.refeicoes.map(r=>{
+    const isCur=r.id===currentId; let cls='tcard';
+    if(isCur) cls+=' current';
+    else if(r.horario && timeToMin(r.horario)+45<nowMin && !(r.nome||'').includes('Opção')) cls+=' done';
+    const time=r.horario?`<div class="m-time">${esc(r.horario)}</div>`:`<div class="m-time none">livre</div>`;
+    const alt=(r.nome||'').includes('Opção')?'<span class="alt-tag">opção</span>':'';
+    const name=(r.nome||'').replace(/\s*\(Opção[^)]*\)/,'');
+    return `<div class="${cls}"><div class="tnode"></div>
+      <button class="meal" onclick="openSheet('${r.id}',-1)">${time}
+      <div class="m-body"><div class="m-name">${esc(name)}${alt}</div><div class="m-sum">${esc(foodSummary(r))}</div></div>
+      <div class="m-kcal">${r.macros.kcal}<span>kcal</span></div><div class="m-chev"></div></button></div>`;
+  }).join('');
+  html += `</div>`;
+
+  // total
+  const main=state.dieta.refeicoes.filter(r=>!(r.nome||'').includes('Opção'));
+  const t=main.reduce((a,r)=>({kcal:a.kcal+num(r.macros.kcal),prot:r1(a.prot+num(r.macros.prot)),carbo:r1(a.carbo+num(r.macros.carbo)),lip:r1(a.lip+num(r.macros.lip))}),{kcal:0,prot:0,carbo:0,lip:0});
+  html += `<div class="sec"><h2>Total do dia</h2><div class="rule"></div></div>
+    <div class="total"><div class="th">Refeições principais — opções alternativas não somadas</div>
+      <div class="row">
+        <div class="mac k"><div class="v">${t.kcal}</div><div class="l">kcal</div></div>
+        <div class="mac p"><div class="v">${t.prot}g</div><div class="l">proteínas</div></div>
+        <div class="mac c"><div class="v">${t.carbo}g</div><div class="l">carbos</div></div>
+        <div class="mac f"><div class="v">${t.lip}g</div><div class="l">lipídios</div></div>
+      </div></div>`;
+
+  // guide
+  if(state.dieta.orientacoes && state.dieta.orientacoes.length){
+    html += `<div class="sec"><h2>Orientações</h2><div class="rule"></div></div><div class="guide">`;
+    html += state.dieta.orientacoes.map(([titulo,texto],i)=>
+      `<div class="gitem"><h3><span class="ic">${ICONS[GUIDE_ICONS[i]]||ICONS.pill}</span>${esc(titulo)}</h3><p>${esc(texto)}</p></div>`).join('');
+    html += `</div>`;
+  }
+  document.getElementById('viewRoot').innerHTML = html;
+}
+
+// ---------- SHEET (view) ----------
+const scrim=document.getElementById('scrim'), sheet=document.getElementById('sheet');
+function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); }
+scrim.addEventListener('click',closeSheet);
+function openSheet(id, focusIdx){
+  if(editing) return;
+  const r=state.dieta.refeicoes.find(x=>x.id===id); if(!r) return;
+  document.getElementById('shEyebrow').textContent=r.horario?r.horario:'Sem horário fixo';
+  document.getElementById('shTitle').textContent=r.nome;
+  document.getElementById('shSub').textContent=`${r.macros.kcal} kcal · ${r.macros.prot}g prot · ${r.macros.carbo}g carb · ${r.macros.lip}g lip`;
+  const foods=r.alimentos.map(a=>{
+    let subs;
+    if(a.subs && a.subs.length){
+      subs=`<div class="fr-subs"><div class="sh">Pode trocar por</div>`+a.subs.map(s=>`<div class="sub"><span class="n">${esc(s.nome)}</span><span class="q">${esc(s.qtd)}</span></div>`).join('')+`</div>`;
+    } else if(a.subs_pendente){
+      subs=`<div class="fr-subs pend"><div class="sh">Tem opção de troca</div><div class="sub pendrow"><span class="n">Opções ainda não cadastradas</span></div></div>`;
+    } else { subs=`<div class="nosub">Sem opção de substituição</div>`; }
+    return `<div class="food-row"><div class="fr-head"><span class="fr-name">${esc(a.nome)}</span><span class="fr-qty">${esc(a.qtd)}</span></div>${subs}</div>`;
+  }).join('');
+  const macros=`<div class="sheet-macros">
+    <div class="mac k"><div class="v">${r.macros.kcal}</div><div class="l">kcal</div></div>
+    <div class="mac p"><div class="v">${r.macros.prot}g</div><div class="l">proteínas</div></div>
+    <div class="mac c"><div class="v">${r.macros.carbo}g</div><div class="l">carbos</div></div>
+    <div class="mac f"><div class="v">${r.macros.lip}g</div><div class="l">lipídios</div></div></div>`;
+  const obs=r.obs?`<div class="obsbox"><h4>Observação</h4><p>${esc(r.obs)}</p></div>`:'';
+  document.getElementById('shBody').innerHTML=foods+macros+obs;
+  sheet.classList.add('on'); scrim.classList.add('on');
+  document.getElementById('shBody').scrollTop=0;
+  if(focusIdx>=0){ const rows=document.querySelectorAll('#shBody .food-row'); if(rows[focusIdx]) setTimeout(()=>rows[focusIdx].scrollIntoView({behavior:'smooth',block:'center'}),120); }
+}
+
+// ---------- EDIT MODE ----------
+function enterEdit(){
+  editing=true; draft=clone(state.dieta); ensureDraftIds();
+  document.body.classList.add('editing');
+  document.getElementById('viewRoot').style.display='none';
+  document.getElementById('editRoot').style.display='block';
+  document.getElementById('fab').style.display='none';
+  document.getElementById('foot').style.display='none';
+  renderEdit();
+  window.scrollTo(0,0);
+}
+function ensureDraftIds(){ draft.refeicoes.forEach(r=>{ if(!r.id) r.id=uid(); }); }
+function exitEdit(save){
+  if(save){
+    // commit drafts from DOM first
+    commitDraftFromDOM();
+    state.dieta=clone(draft); persist(); toast('Dieta salva');
+  }
+  editing=false; draft=null;
+  document.body.classList.remove('editing');
+  document.getElementById('editRoot').style.display='none';
+  document.getElementById('viewRoot').style.display='block';
+  document.getElementById('fab').style.display='flex';
+  document.getElementById('foot').style.display='block';
+  renderView();
+  window.scrollTo(0,0);
+}
+
+function renderEdit(){
+  const root=document.getElementById('editRoot');
+  let html='';
+  draft.refeicoes.forEach((r,ri)=>{
+    html+=editMealHTML(r,ri);
+  });
+  html+=`<button class="addbtn wide add-meal" onclick="addMeal()">${ICONS.plus} Adicionar refeição</button>`;
+  root.innerHTML=html;
+}
+
+function editMealHTML(r,ri){
+  const foods=r.alimentos.map((a,ai)=>{
+    const subs=(a.subs||[]).map((s,si)=>`
+      <div class="em-subrow">
+        <input class="fld sname" data-r="${ri}" data-a="${ai}" data-s="${si}" data-k="sname" value="${escA(s.nome)}" placeholder="Opção">
+        <input class="fld sqty" data-r="${ri}" data-a="${ai}" data-s="${si}" data-k="squty" value="${escA(s.qtd)}" placeholder="Qtd">
+        <button class="mini-del" onclick="delSub(${ri},${ai},${si})">${ICONS.trash}</button>
+      </div>`).join('');
+    return `<div class="em-food">
+      <div class="emf-row">
+        <input class="fld fname" data-r="${ri}" data-a="${ai}" data-k="fname" value="${escA(a.nome)}" placeholder="Alimento">
+        <input class="fld fqty" data-r="${ri}" data-a="${ai}" data-k="fqty" value="${escA(a.qtd)}" placeholder="Quantidade">
+        <button class="mini-del" onclick="delFood(${ri},${ai})">${ICONS.trash}</button>
+      </div>
+      <div class="emf-sub-head"><span>Opções de troca</span></div>
+      ${subs}
+      <button class="addbtn" onclick="addSub(${ri},${ai})">${ICONS.plus} Opção</button>
+    </div>`;
+  }).join('');
+  const m=r.macros;
+  return `<div class="edit-meal" data-meal="${ri}">
+    <div class="em-top">
+      <input class="fld time" data-r="${ri}" data-k="time" value="${escA(r.horario||'')}" placeholder="07:00">
+      <input class="fld name" data-r="${ri}" data-k="name" value="${escA(r.nome||'')}" placeholder="Nome da refeição">
+      <button class="em-del" onclick="delMeal(${ri})">${ICONS.trash}</button>
+    </div>
+    ${foods}
+    <button class="addbtn" onclick="addFood(${ri})">${ICONS.plus} Alimento</button>
+    <div class="em-macros">
+      <div class="mfield"><label>kcal</label><input class="fld" data-r="${ri}" data-k="kcal" value="${m.kcal}" inputmode="decimal"></div>
+      <div class="mfield"><label>prot</label><input class="fld" data-r="${ri}" data-k="prot" value="${m.prot}" inputmode="decimal"></div>
+      <div class="mfield"><label>carb</label><input class="fld" data-r="${ri}" data-k="carbo" value="${m.carbo}" inputmode="decimal"></div>
+      <div class="mfield"><label>lip</label><input class="fld" data-r="${ri}" data-k="lip" value="${m.lip}" inputmode="decimal"></div>
+    </div>
+    <div class="em-obs"><textarea class="fld" data-r="${ri}" data-k="obs" placeholder="Observação (opcional)">${esc(r.obs||'')}</textarea></div>
+  </div>`;
+}
+
+// read all inputs from DOM into draft (so nothing is lost on structural changes)
+function commitDraftFromDOM(){
+  document.querySelectorAll('#editRoot input,#editRoot textarea').forEach(el=>{
+    const ri=+el.dataset.r, k=el.dataset.k;
+    if(isNaN(ri)) return;
+    const r=draft.refeicoes[ri]; if(!r) return;
+    if(el.dataset.a!==undefined && el.dataset.a!==''){
+      const ai=+el.dataset.a; const a=r.alimentos[ai]; if(!a) return;
+      if(el.dataset.s!==undefined && el.dataset.s!==''){
+        const si=+el.dataset.s; const s=a.subs[si]; if(!s) return;
+        if(k==='sname') s.nome=el.value; if(k==='squty') s.qtd=el.value;
+      } else {
+        if(k==='fname') a.nome=el.value; if(k==='fqty') a.qtd=el.value;
+      }
+    } else {
+      if(k==='time') r.horario=el.value.trim()||null;
+      if(k==='name') r.nome=el.value;
+      if(k==='obs') r.obs=el.value.trim()||undefined;
+      if(['kcal','prot','carbo','lip'].includes(k)) r.macros[k]=num(el.value);
+    }
+  });
+  // recompute subs_pendente: if user added real subs, clear pending
+  draft.refeicoes.forEach(r=>r.alimentos.forEach(a=>{ if(a.subs && a.subs.length) a.subs_pendente=false; }));
+}
+
+// structural edits: commit DOM -> mutate -> re-render
+function mutate(fn){ commitDraftFromDOM(); fn(); renderEdit(); }
+function addMeal(){ mutate(()=>draft.refeicoes.push({id:uid(),horario:null,nome:'Nova refeição',alimentos:[],macros:{kcal:0,prot:0,carbo:0,lip:0}})); }
+function delMeal(ri){ if(confirm('Apagar esta refeição inteira?')) mutate(()=>draft.refeicoes.splice(ri,1)); }
+function addFood(ri){ mutate(()=>draft.refeicoes[ri].alimentos.push({nome:'',qtd:'',subs:[]})); }
+function delFood(ri,ai){ mutate(()=>draft.refeicoes[ri].alimentos.splice(ai,1)); }
+function addSub(ri,ai){ mutate(()=>{ const a=draft.refeicoes[ri].alimentos[ai]; if(!a.subs)a.subs=[]; a.subs.push({nome:'',qtd:''}); a.subs_pendente=false; }); }
+function delSub(ri,ai,si){ mutate(()=>draft.refeicoes[ri].alimentos[ai].subs.splice(si,1)); }
+
+// ---------- DATA / BACKUP ----------
+function openData(){
+  const json=JSON.stringify(state.dieta,null,0);
+  document.getElementById('shEyebrow').textContent='Backup e sincronização';
+  document.getElementById('shTitle').textContent='Levar pra outro celular';
+  document.getElementById('shSub').textContent='Copie o código aqui e cole no outro aparelho';
+  document.getElementById('shBody').innerHTML=`
+    <div class="io-block">
+      <h4>1 · Copiar do celular atual</h4>
+      <p>Este é o código da sua dieta. Copie e guarde (WhatsApp, Notas, Drive) ou cole no outro celular.</p>
+      <textarea class="io-area" id="ioOut" readonly>${esc(json)}</textarea>
+      <div class="io-actions"><button class="b-copy" onclick="copyIO()">Copiar código</button></div>
+    </div>
+    <div class="io-block">
+      <h4>2 · Carregar em outro celular</h4>
+      <p>Cole aqui o código copiado e toque em Carregar. Isso substitui a dieta deste aparelho.</p>
+      <textarea class="io-area" id="ioIn" placeholder="Cole o código aqui..."></textarea>
+      <div class="io-actions">
+        <button class="b-load" onclick="loadIO()">Carregar dieta</button>
+        <button class="b-reset" onclick="resetIO()">Restaurar original</button>
+      </div>
+    </div>`;
+  sheet.classList.add('on'); scrim.classList.add('on');
+  document.getElementById('shBody').scrollTop=0;
+}
+function copyIO(){
+  const t=document.getElementById('ioOut');
+  navigator.clipboard?.writeText(t.value).then(()=>toast('Código copiado'),()=>{t.select();document.execCommand('copy');toast('Código copiado');});
+}
+function loadIO(){
+  const v=document.getElementById('ioIn').value.trim();
+  if(!v){ toast('Cole o código primeiro'); return; }
+  try{
+    const d=JSON.parse(v);
+    if(!d.refeicoes||!Array.isArray(d.refeicoes)) throw 0;
+    state.dieta=d; ensureIds(); persist(); closeSheet(); renderView(); toast('Dieta carregada');
+  }catch(e){ toast('Código inválido'); }
+}
+function resetIO(){
+  if(confirm('Restaurar a dieta original? Suas edições serão perdidas.')){
+    state.dieta=clone(SEED); persist(); closeSheet(); renderView(); toast('Dieta original restaurada');
+  }
+}
+
+// ---------- utils ----------
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s){ return esc(s).replace(/"/g,'&quot;'); }
+function num(v){ const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; }
+function r1(n){ return Math.round(n*10)/10; }
+let toastT;
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),2000); }
+
+function tick(){
+  const d=new Date(); const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').innerHTML=`<b>${hh}</b>:${mm}`;
+  if(!editing){ const nc=pickCurrent(); if(nc!==currentId) renderView(); }
+}
+
+// ---------- boot ----------
+loadState(); ensureIds(); renderView(); tick(); setInterval(tick,30000);
+</script>
+</body>
+</html>
